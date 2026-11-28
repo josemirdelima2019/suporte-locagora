@@ -171,10 +171,12 @@ function show(k,quiet){
     let h=`<div class="card"><h2>🚨 Socorro 24 horas</h2><div class="kv"><div><span>Placa</span><b>${esc(p||"-")}</b></div><div><span>Franqueado</span><b>${esc(f.r)}</b></div><div><span>CNPJ do franqueado</span><b>${esc(f.c)}</b></div></div>`;
     if(!$("#nm").value.trim()) h+=`<div class="msg">Preencha o <b>nome do locatário</b> acima: o atendente do socorro vai pedir.</div>`;
     if(ss.length){
-      h+=ss.map(s=>`<div style="margin-top:12px"><small>Socorro ${esc(s.n)} · ${esc(s.main[1])}</small><div class="tel">${esc(s.main[0])}</div>${s.cel?`<small>Celular / WhatsApp</small><div class="tel" style="font-size:18px">${esc(s.cel)}</div>`:""}<small>Se o atendimento demorar, ligue também:</small><div>${s.alt.map(a=>`<div class="tel" style="font-size:18px">${esc(a)}</div>`).join("")}</div></div>`).join("");
+      h+=ss.map(s=>`<div style="margin-top:12px"><small>Socorro ${esc(s.n)} · ${esc(s.main[1])}</small><div class="tel">${esc(s.main[0])}</div>${s.cel?`<small>WhatsApp (envie seus dados)</small><div class="tel" style="font-size:18px">${esc(s.cel)}</div>`:""}<small>Se o atendimento demorar, ligue também:</small><div>${s.alt.map(a=>`<div class="tel" style="font-size:18px">${esc(a)}</div>`).join("")}</div></div>`).join("");
       if(ss.length>1) h+=`<div class="msg">Seu franqueado atende pelas duas seguradoras. Confirme com a Locagora qual vale para a sua moto.</div>`;
     } else h+=`<div class="msg">O socorro deste franqueado ainda não está cadastrado. Fale com a Locagora e informe os dados abaixo.</div>`;
-    h+=`<pre id="dd">${esc(dados())}</pre><div class="row"><button class="btn l" onclick="cp('dd',this)">Copiar dados</button><a class="btn g" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent("Preciso de socorro.\n\n"+dados())}">Enviar por WhatsApp</a></div>`;
+    const sc=ss.find(x=>x.cel),wnum=sc?"55"+tel(sc.cel):"";
+    h+=`<pre id="dd">${esc(dados())}</pre><div class="row"><button class="btn l" onclick="cp('dd',this)">Copiar dados</button>${wnum?`<a class="btn g" target="_blank" rel="noopener" href="https://wa.me/${wnum}?text=${encodeURIComponent("Chamado de socorro 24h.\n\n"+dados())}">Chamar socorro por WhatsApp</a>`:""}</div>`;
+    if(ss.length&&!wnum)h+=`<div class="msg okm">O socorro do seu franqueado é atendido por <b>ligação</b>. Ligue no número acima e informe os dados (toque em Copiar dados).</div>`;
     ss.forEach(s=>{h+=`<a class="btn" style="margin-top:10px" href="tel:${tel(s.main[0])}">Ligar ${esc(s.n)}</a>`});
     o.innerHTML=h+`</div>`;
   } else if(k==="mec"){ if(quiet&&$("#ph")){upd("mec");return} setorCard("mec","🔧 Mecânica","Escolha o problema para o atendimento já receber os dados da sua moto.") }
